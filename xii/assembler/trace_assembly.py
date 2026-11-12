@@ -1,6 +1,5 @@
 from ufl_legacy.corealg.traversal import traverse_unique_terminals
 from ufl_legacy.algorithms.transformer import ufl2uflcopy
-from ufl_legacy.algorithms import estimate_total_polynomial_degree
 from ufl_legacy import UFLException
 from block import block_transpose
 from ufl_legacy.form import Form
@@ -12,6 +11,8 @@ from xii.assembler.ufl_utils import *
 from xii.assembler.trace_matrix import trace_mat
 from xii.assembler.reduced_assembler import ReducedFormAssembler
 from xii.assembler.eval_dlt_trace_matrix import eval_dlt_trace_mat
+
+from xii.assembler.ufl_degree_estimator import estimate_total_polynomial_degree
 
 
 class TraceFormAssembler(ReducedFormAssembler):
@@ -47,11 +48,7 @@ class TraceFormAssembler(ReducedFormAssembler):
         if expr is None:
             given_degree = None
         else:
-            try:
-                given_degree = estimate_total_polynomial_degree(expr)
-            except UFLException:
-                v, = filter(is_argument, traverse_unique_terminals(expr))
-                given_degree = estimate_total_polynomial_degree(v)
+            given_degree = estimate_total_polynomial_degree(expr)
         return trace_space(V, reduced_mesh, given_degree)
 
     def reduction_matrix(self, V, TV, reduced_mesh, data):

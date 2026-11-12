@@ -2,7 +2,8 @@
 from block import block_bc, block_assemble
 from dolfin import *
 
-from xii.linalg.convert import convert 
+from xii.linalg.convert import convert
+from xii.linalg.collapse_iter import monolithic
 from xii.linalg.convert import numpy_to_petsc
 from scipy.sparse import csr_matrix
 from block import block_mat, block_vec
@@ -56,7 +57,7 @@ def apply_bc(A, b, bcs, diag_val=1., symmetric=True, return_apply_b=False):
     if not bcs or not any(bcs): return A, b
 
     # Obtain a monolithic matrix
-    AA, bb = list(map(convert, (A, b)))
+    AA, bb = list(map(monolithic, (A, b)))
 
     # PETSc guys
     AA, bb = as_backend_type(AA).mat(), as_backend_type(bb).vec()
@@ -118,7 +119,7 @@ def apply_bc(A, b, bcs, diag_val=1., symmetric=True, return_apply_b=False):
 
             AA.mult(c, Ac)  # Note: we work with the deep copy of A
             
-            b = convert(bb)  # We cond't get view here ...
+            b = monolithic(bb)  # We cond't get view here ...
             b_vec = as_backend_type(b).vec()
             b_vec.axpy(-1, Ac)  # Elliminate
             b_vec.setValues(dofs, values)
