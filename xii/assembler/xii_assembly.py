@@ -11,7 +11,7 @@ import xii.assembler.point_trace_assembly
 import xii.assembler.patch_average_assembly
 import xii.assembler.mean_assembly
 
-from xii.linalg.matrix_utils import is_number
+from xii.linalg.matrix_utils import is_number, identity_matrix
 from xii.assembler.ufl_utils import form_arity
 from xii.linalg.list_utils import shape_list, reshape_list, flatten_list
 
@@ -54,6 +54,10 @@ def assemble(form):
             if tensor is not None:
                 return tensor
         # Fallback
+        tensor = custom_assemble(form)
+        if tensor is not None:
+            return tensor
+
         return df.assemble(form)
 
     # We might get number
@@ -65,3 +69,24 @@ def assemble(form):
     blocks = reshape_list(list(map(assemble, flatten_list(form))), shape)
     
     return (block_vec if len(shape) == 1 else block_mat)(blocks)
+
+
+def custom_assemble(form):
+    '''Do something special for dc'''
+    arguments = form.arguments()
+
+    if all(arg.function_space().ufl_element().family() == 'Real' for arg in arguments):
+
+        shape, = set(arg.ufl_shape for arg in arguments)
+        if shape == ():
+            size = 1
+        else:
+            size = np.prod(shape)
+        
+        all_integrals = set(form.integrals())
+        custom_integrals = set(form.integrals_by_type('custom'))
+        if custom_integrals and custom_integrals == all_integrals:
+            return identity_matrix(size)
+            
+    return None
+    

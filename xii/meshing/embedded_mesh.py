@@ -560,6 +560,39 @@ def NormalCurve(mesh, outside=None, tol=1E-2):
     return n
 
 
+def TangentCurves(normal):
+    '''Unit tangent vectors of a surfaces'''
+    V = normal.function_space()
+    mesh = V.mesh()
+    if mesh.topology().dim() == 1:
+        return (TangentCurve(mesh), )
+
+    assert mesh.topology().dim() == 2
+    gdim = mesh.geometry().dim()
+    assert gdim == 3
+
+    V = df.VectorFunctionSpace(mesh, 'DG', 0)
+    dm = V.dofmap()
+    
+    f0, f1 = df.Function(V), df.Function(V)
+    f0_values, f1_values = f0.vector().get_local(), f1.vector().get_local()
+    for cell in df.cells(mesh):
+        n_cell = normal(cell.midpoint().array())
+
+        eigvals, eigvecs = np.linalg.eigh(np.eye(3) - np.outer(n_cell, n_cell))
+        eigvecs = eigvecs.T
+        assert abs(eigvals[0]) < 1E-12
+        u, v = eigvecs[1:]
+        
+        dofs = dm.cell_dofs(cell.index())
+        f0_values[dofs] = u
+        f1_values[dofs] = v
+    f0.vector().set_local(f0_values)
+    f1.vector().set_local(f1_values)
+
+    return (f0, f1)
+
+
 class TangentCurve(df.Function):
     '''Unit tangent vector of a curve'''
     def __init__(self, mesh, root=None):

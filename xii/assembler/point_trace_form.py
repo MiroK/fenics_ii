@@ -26,7 +26,7 @@ def point_trace_space(V, mesh):
         return df.TensorFunctionSpace(mesh, 'R', 0, shape)
     
 
-def PointTrace(v, point, cell):
+def PointTrace(v, point, cell=None):
     '''Annotatef v copy for being a point trace at point'''
     # Prevent Restriction(grad(u)). But it could be interesting to have this
     assert is_terminal(v)

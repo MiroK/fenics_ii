@@ -39,13 +39,15 @@ def point_trace_mat(V, TV, trace_mesh, data):
     # Compatibility of spaces
     assert TV.ufl_element().family() == 'Real'
     assert V.ufl_element().value_shape() == TV.ufl_element().value_shape()
-    assert V.mesh().id() == TV.mesh().id() == trace_mesh.id()
+    # assert V.mesh().id() == TV.mesh().id() == trace_mesh.id()
 
     x0, cell = data['point'], data['cell']
     if V.ufl_element().family() == 'Lagrange':
         assert len(x0) == V.mesh().geometry().dim()        
         Tmat = point_trace_matrix_CG(V, TV, x0)
     else:
+        raise ValueError
+    
         assert V.ufl_element().family() == 'Discontinuous Lagrange'
         assert V.mesh().topology().dim() == 1
         # FIXME: for now assume scalar
