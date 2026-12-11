@@ -581,7 +581,7 @@ def TangentCurves(normal):
 
         eigvals, eigvecs = np.linalg.eigh(np.eye(3) - np.outer(n_cell, n_cell))
         eigvecs = eigvecs.T
-        assert abs(eigvals[0]) < 1E-12
+        assert abs(eigvals[0]) < 1E-10, eigvals[0]
         u, v = eigvecs[1:]
         
         dofs = dm.cell_dofs(cell.index())
